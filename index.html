@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>荣耀峡谷 · 5V5</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- 对局界面 -->
+  <div id="hud" class="hidden">
+    <div id="vignette"></div>
+
+    <div id="topbar">
+      <div class="side blue"><span class="tw" id="tw0"></span><b id="k0">0</b></div>
+      <div id="clock">00:00</div>
+      <div class="side red"><b id="k1">0</b><span class="tw" id="tw1"></span></div>
+    </div>
+
+    <div id="minimapWrap"><canvas id="minimap"></canvas></div>
+
+    <div id="sysBar">
+      <div id="kda"><span>击杀/死亡/助攻</span><b id="kdaVal">0/0/0</b></div>
+      <button id="btnScore" title="战绩 (Tab)">战绩</button>
+      <button id="btnMute" title="音效 (M)">音效</button>
+      <button id="btnPause" title="暂停 (Esc)">暂停</button>
+    </div>
+
+    <div id="announce"></div>
+    <div id="toast"></div>
+    <div id="feed"></div>
+
+    <div id="shopDock">
+      <button id="btnShop"><span class="coin"></span><b id="gold">300</b><em>商店</em></button>
+      <button id="quickBuy" class="hidden"></button>
+    </div>
+
+    <div id="recallBar" class="hidden"><div class="fill"></div><span>回城中…</span></div>
+
+    <div id="heroPanel">
+      <div id="hpAvatar"></div>
+      <div class="hp-main">
+        <div class="bar hp"><div class="fill" id="hpFill"></div><span id="hpText"></span></div>
+        <div class="bar xp"><div class="fill" id="xpFill"></div></div>
+        <div class="hp-row">
+          <div id="items"></div>
+          <div id="stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="actions"></div>
+    <div id="joystick"><div id="stick"></div></div>
+
+    <div id="deathOverlay" class="hidden">
+      <div class="death-box"><div class="d1">你已阵亡</div><div class="d2"><b id="respawnT">0</b> 秒后复活</div></div>
+    </div>
+
+    <div id="shop" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-head"><h3>商店</h3><span class="shop-gold"><span class="coin"></span><b id="shopGold">0</b></span><button class="x" id="shopClose">×</button></div>
+        <div id="shopGrid"></div>
+        <div class="modal-foot">装备栏最多 6 件 · 可在任意位置购买 · 快捷键 P</div>
+      </div>
+    </div>
+
+    <div id="scoreboard" class="modal hidden">
+      <div class="modal-box wide">
+        <div class="modal-head"><h3>战绩</h3><button class="x" id="scoreClose">×</button></div>
+        <div id="scoreTable"></div>
+      </div>
+    </div>
+
+    <div id="pauseOverlay" class="modal hidden">
+      <div class="modal-box small">
+        <h3>游戏已暂停</h3>
+        <button class="btn-gold" id="btnResume">继续游戏</button>
+        <button class="btn-ghost" id="btnQuit">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主菜单 -->
+  <div id="menu">
+    <div class="menu-inner">
+      <header>
+        <h1>荣耀峡谷</h1>
+        <p>5V5 · 三路推塔 · 摧毁敌方水晶</p>
+      </header>
+
+      <section>
+        <h2>选择英雄</h2>
+        <div id="heroCards"></div>
+      </section>
+
+      <section id="heroDetail"></section>
+
+      <section class="start-row">
+        <div class="diff">
+          <span>电脑难度</span>
+          <div id="diffBtns">
+            <button data-d="0">简单</button>
+            <button data-d="1" class="sel">普通</button>
+            <button data-d="2">困难</button>
+          </div>
+        </div>
+        <button id="btnStart" class="btn-gold big">开始对战</button>
+      </section>
+
+      <section class="help">
+        <h2>操作说明</h2>
+        <div class="help-grid">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 / 鼠标右键点地移动</div>
+          <div><kbd>空格</kbd> 或 鼠标左键 普攻（按住连续攻击）</div>
+          <div><kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd> 技能，朝鼠标方向释放</div>
+          <div><kbd>F</kbd> 闪现　<kbd>C</kbd> 恢复　<kbd>B</kbd> 回城</div>
+          <div><kbd>P</kbd> 商店　<kbd>Tab</kbd> 战绩　<kbd>Esc</kbd> 暂停</div>
+          <div>触屏：左侧拖动摇杆移动，右侧按钮攻击与施法</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div id="result" class="hidden">
+    <div class="result-box">
+      <h1 id="resultTitle">胜利</h1>
+      <p id="resultSub"></p>
+      <div id="resultTable"></div>
+      <button id="btnAgain" class="btn-gold big">再来一局</button>
+    </div>
+  </div>
+
+  <div id="rotateHint">请将设备横屏以获得最佳体验</div>
+
+  <script src="js/data.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/figure.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
